@@ -1,0 +1,154 @@
+<!DOCTYPE html> 
+<html> 
+    <head> 
+        <title>My Map</title> 
+       
+        <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+        integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY="
+        crossorigin=""/>
+
+ <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+     integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo="
+     crossorigin=""></script>
+     <style>
+        #map {  height: 800px;
+            
+            right: 400px ;
+        }
+        #uth {
+          
+            position: absolute;
+    right: 150px ;
+    top: 50px;
+    background-color: var(--my-color);
+    display: inline-flex;
+    box-shadow: var(--my-box-shadow);
+}
+html,head{
+    background-color: var(--my-color);
+}
+.uths {
+          
+        position: absolute;
+        right: 100px ;
+        top: 300px;
+        padding: 10px;
+        margin: 3px;
+        background-color: var(--my-color);
+        box-shadow: var(--my-box-shadow);
+      }
+:root{
+       --text-color: rgb(0 0 0);
+       --my-font-zine: 25px;
+       --my-color: rgb(221 221 229 / 66%);
+       --my-box-shadow: 0px 15px 20px rgb(38 32 32 / 30%);
+      }
+
+     </style>
+    </head>
+     <body> 
+        <div id="map"></div>  
+
+       <div >
+      <div class="uths" >
+     
+        <button onclick="currentposition()"> vị trí hiện tại:</button>
+
+        <button onclick="position()"> vị trí GPS:</button>
+        <button onclick="duongdi()"> Đường đi:</button>
+
+       </div>
+       </div>
+
+     </body> 
+     <script src="https://unpkg.com/leaflet-routing-machine@latest/dist/leaflet-routing-machine.js"></script>
+   
+<script>
+var diachi1 , diachi2; 
+var la, lo;
+ getdata();
+
+   var map = L.map('map');
+    map.setView([10.788, 106.577], 13);
+   
+    L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    maxZoom: 19,
+    attribution: '&copy; <a href="http://www.openstreetmap.org/copyright">OpenStreetMap</a>'
+}).addTo(map);
+
+if(!navigator.geolocation)
+{
+    alert(" khong ho tro dinh vi");
+} else{
+    setInterval(()=>{
+        navigator.geolocation.getCurrentPosition(vitri);
+    },500 );
+}
+
+setInterval(getdata, 5000);
+
+function vitri(p){
+        
+         la = p.coords.latitude;
+         lo = p.coords.longitude;
+        var accuracy= p.coords.accuracy;
+        console.log("currentposition :", p.coords.latitude, p.coords.longitude);
+}
+
+function duongdi(){
+  L.Routing.control({
+      waypoints: [
+       L.latLng(la, lo),
+        L.latLng(diachi1, diachi2)
+      ]
+   }).addTo(map);
+}
+function currentposition(){
+  if(!navigator.geolocation)
+    { 
+      alert(" hay cho phep dinh vi:");
+    }  else{
+      navigator.geolocation.getCurrentPosition((p)=>{
+    la = p.coords.latitude;
+         lo = p.coords.longitude;
+    let marker = L.marker([la,lo]);
+      let circle = L.circle([la,lo],20 );
+      let featureGroup = L.featureGroup([marker, circle]).addTo(map);
+      map.fitBounds(featureGroup.getBounds());
+  });
+   }
+}
+function position(){
+      console.log("asd");
+    let marker = L.marker([diachi1,diachi2]);
+    let circle = L.circle([diachi1,diachi2],30 );
+     let featureGroup = L.featureGroup([marker, circle]).addTo(map);
+       map.fitBounds(featureGroup.getBounds());
+}
+function success( lat , lng)
+  {
+    let marker = L.marker([lat,lng]).addTo(map);
+    let circle = L.circle([lat,lng],30 ).addTo(map);
+     console.log(lat);
+  }
+  function getdata(){ 
+    var xhttp = new XMLHttpRequest();
+    xhttp.open("GET", "https://script.google.com/macros/s/AKfycbwP3BJx8zDItOnbSsvuU0VZ0oYL2QVww3wqAYxt4gNnIYiPRDq19y7qcNuHdMhJKunX/exec?getdata=10010011010011", true);
+    xhttp.onreadystatechange = function()
+    {
+      if (this.readyState == 4 && this.status == 200) 
+      {
+        var web = this.responseText ;
+        var arr = web.split(",");
+       
+        diachi1 = arr[2];
+        diachi2 = arr[3];
+        success(arr[2], arr[3]);
+      }
+    };
+   
+    xhttp.send();
+
+}
+</script>
+</body> </html>
